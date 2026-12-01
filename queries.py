@@ -203,3 +203,20 @@ LONG_WAIT_SUBQUERY = text("""
 def long_waiting_ticket_ids() -> set[int]:
     """Return IDs of waiting tickets that have waited longer than the historical average."""
     return set(db.session.scalars(LONG_WAIT_SUBQUERY).all())
+
+def call_next(service_id: int):
+    """Call the oldest waiting ticket for a service. Two staff can never get the same one."""
+    stmt = (
+        db.select(Ticket)
+        .filter_by(service_id=service_id, status="waiting")
+        .order_by(Ticket.created_at, Ticket.id)
+        .limit(1)
+        .with_for_update(skip_locked=True)
+    )
+    t = db.session.scalars(stmt).first()
+    if t is None:
+        return None
+    t.status = "called"
+    t.called_at = db.func.now()
+    db.session.commit()
+    return t

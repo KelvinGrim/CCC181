@@ -17,6 +17,7 @@ from sqlalchemy import and_, func
 from models import Service, Ticket, User, db
 
 from queries import (
+    call_next as call_next_ticket,
     daily_summary,
     get_active_queue,
     get_current_and_next,
@@ -159,6 +160,17 @@ def staff_dashboard():
         waiting_counts=waiting_counts,
         summary=summary,
     )
+
+@app.post("/staff/call-next")
+def call_next():
+    service_id = request.form.get("service_id", type=int)
+    t = call_next_ticket(service_id) if service_id else None
+    if t is None:
+        flash("No one is waiting for that service.", "info")
+    else:
+        flash(f"Ticket #{t.id} called.", "info")
+    return redirect(url_for("staff_dashboard", service_id=service_id))
+
 STAFF_ACTIONS = {"call": "called", "serve": "served", "no-show": "no-show"}
 
 @app.post("/staff/tickets/<int:ticket_id>/<action>")
