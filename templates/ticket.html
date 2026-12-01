@@ -26,15 +26,15 @@
         <span class="badge text-bg-{{ badge.get(ticket.status, 'secondary') }} fs-5">
           {{ ticket.status|capitalize }}
         </span>
-        {% if ticket.status == "waiting" %}
+        {% if ticket.status == "waiting" and position %}
           <p class="fs-3 fw-bold mt-2 mb-0">
-            {% if ahead == 0 %}You're next!
-            {% elif ahead == 1 %}1 person ahead of you
-            {% else %}{{ ahead }} people ahead of you{% endif %}
+            You are number {{ position }} of {{ in_line }} in line
           </p>
+          {% if position == 1 %}
+            <p class="text-success fw-semibold mb-0">You're next!</p>
+          {% endif %}
         {% endif %}
       </div>
-    </div>
   </div>
 </div>
 

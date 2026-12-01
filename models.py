@@ -5,11 +5,13 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    Index,
     String,
     Text,
-    func,
-    true,
     false,
+    func,
+    text,
+    true,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -54,7 +56,9 @@ class Ticket(db.Model):
     __tablename__ = "tickets"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"))
+    user_id: Mapped[int] = mapped_column(
+    ForeignKey("users.id", ondelete="RESTRICT"), index=True
+    )
     service_id: Mapped[int] = mapped_column(
         ForeignKey("services.id", ondelete="RESTRICT")
     )
@@ -88,4 +92,11 @@ class Ticket(db.Model):
             "(status IN ('waiting', 'called')) = (closed_at IS NULL)",
             name="ck_tickets_closed_matches_status",
         ),
+        Index(
+            "ix_tickets_waiting",
+            "service_id",
+            "created_at",
+            postgresql_where=text("status = 'waiting'"),
+        ),
+        Index("ix_tickets_created_at", "created_at"),
     )

@@ -16,6 +16,22 @@ from datetime import timedelta, timezone
 from sqlalchemy import and_, func
 from models import Service, Ticket, User, db
 
+
+from queries import (
+    call_next as call_next_ticket,
+    daily_summary,
+    get_active_queue,
+    get_current_and_next,
+    long_waiting_ticket_ids,
+    peak_hours_report,
+    queue_position,
+    service_performance_summary,
+    services_today,
+    today_start_utc,
+    waiting_counts_by_service,
+    peak_hours,
+)
+
 load_dotenv()
 
 app = Flask(__name__)
@@ -25,9 +41,10 @@ app.config["SQLALCHEMY_ECHO"] = os.environ.get("SQLALCHEMY_ECHO") == "1"
 
 db.init_app(app)
 migrate = Migrate(app, db)
-# Sample data for the demo. It lives in memory, so it resets every time the
-# server restarts. A real app would save tickets in a database later.
 
+from api import api
+
+app.register_blueprint(api)
 
 
 
@@ -58,24 +75,24 @@ def index():
 @app.get("/queue/<int:ticket_id>")
 def ticket(ticket_id):
     t = db.get_or_404(Ticket, ticket_id)
-    queue = db.session.scalars(
-        db.select(Ticket)
-        .where(Ticket.status.in_(["waiting", "called"]))
-        .order_by(Ticket.created_at)
-    ).all()
-    ahead = people_ahead(t)
-    near = t.status == "waiting" and ahead + 1 <= NOTIFY_AT
-    return render_template("ticket.html", ticket=t, service=t.service,
-                           ahead=ahead, queue=queue, near=near)
+    queue = get_active_queue()
+    position, in_line = queue_position(t.id)
+    near = t.status == "waiting" and position is not None and position <= NOTIFY_AT
+    return render_template(
+        "ticket.html",
+        ticket=t,
+        service=t.service,
+        position=position,
+        in_line=in_line,
+        queue=queue,
+        near=near,
+    )
 
 @app.get("/queue/<int:ticket_id>/status.json")
 def ticket_status(ticket_id):
     t = db.get_or_404(Ticket, ticket_id)
-    ahead = people_ahead(t)
-    near = t.status == "waiting" and ahead + 1 <= NOTIFY_AT
-    return {"status": t.status, "ahead": ahead, "near": near}
-
-
+    position, in_line = queue_position(t.id)
+    return {"status": t.status, "position": position, "in_line": in_line}
 
 def all_services():
     return db.session.scalars(
@@ -127,37 +144,35 @@ def join():
     flash(f"You joined the queue. Your ticket is #{ticket.id}.", "success")
     return redirect(url_for("ticket", ticket_id=ticket.id))
 
+
 @app.get("/staff")
 def staff_dashboard():
     service_id = request.args.get("service_id", type=int)
-    stmt = (db.select(Ticket)
-            .where(Ticket.status.in_(["waiting", "called"]))
-            .order_by(Ticket.created_at))
-    if service_id:
-        stmt = stmt.where(Ticket.service_id == service_id)
-    queue = db.session.scalars(stmt).all()
+    queue = get_active_queue(service_id=service_id)
+    current, up_next = get_current_and_next()
+    waiting_counts = waiting_counts_by_service()
+    summary = service_performance_summary(start_utc=today_start_utc(PH_TIME))
 
-    # Now serving and Up next ignore the filter, so the filter only changes the list
-    current = db.session.scalar(
-        db.select(Ticket).where(Ticket.status == "called")
-        .order_by(Ticket.created_at).limit(1))
-    up_next = db.session.scalar(
-        db.select(Ticket).where(Ticket.status == "waiting")
-        .order_by(Ticket.created_at).limit(1))
+    return render_template(
+        "staff.html",
+        queue=queue,
+        services=all_services(),
+        selected=service_id,
+        current=current,
+        up_next=up_next,
+        waiting_counts=waiting_counts,
+        summary=summary,
+    )
 
-    # ★ waiting count per service
-    rows = db.session.execute(
-        db.select(Service.name, func.count(Ticket.id))
-        .outerjoin(Ticket, and_(Ticket.service_id == Service.id,
-                                Ticket.status == "waiting"))
-        .group_by(Service.id, Service.name)
-        .order_by(Service.name)
-    ).all()
-    waiting_counts = {name: count for name, count in rows}
-
-    return render_template("staff.html", queue=queue, services=all_services(),
-                           selected=service_id, current=current, up_next=up_next,
-                           waiting_counts=waiting_counts)
+@app.post("/staff/call-next")
+def call_next():
+    service_id = request.form.get("service_id", type=int)
+    t = call_next_ticket(service_id) if service_id else None
+    if t is None:
+        flash("No one is waiting for that service.", "info")
+    else:
+        flash(f"Ticket #{t.id} called.", "info")
+    return redirect(url_for("staff_dashboard", service_id=service_id))
 
 STAFF_ACTIONS = {"call": "called", "serve": "served", "no-show": "no-show"}
 
@@ -254,6 +269,15 @@ def service_edit(service_id):
 
     return redirect(url_for("services_list"))
 
+
+@app.get("/staff/reports")
+def staff_reports():
+    return render_template(
+        "reports.html",
+        days=daily_summary(),
+        services=services_today(),
+        peak_hours=peak_hours(),
+    )
 
 @app.post("/staff/services/<int:service_id>/delete")
 def service_delete(service_id):

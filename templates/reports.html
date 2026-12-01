@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>BnkQ Reports</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container py-4">
+  <nav class="mb-4">
+    <a class="btn btn-outline-secondary btn-sm" href="/staff">Staff Queue</a>
+    <a class="btn btn-primary btn-sm" href="/staff/reports">Reports</a>
+  </nav>
+
+  <h1 class="mb-4">Queue &amp; Branch Reports</h1>
+
+  {% if not days and not services %}
+    <div class="alert alert-info">No ticket data available yet.</div>
+  {% endif %}
+
+  <h2 class="h4 mt-4">Last 7 Days Summary (Asia/Manila)</h2>
+  <table class="table table-bordered table-striped">
+    <caption>Daily ticket counts and served percentage</caption>
+    <thead>
+      <tr>
+        <th>Day</th>
+        <th>Joined</th>
+        <th>Served</th>
+        <th>No-Show</th>
+        <th>Left</th>
+        <th>Served %</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in days %}
+      <tr>
+        <td>{{ d.day }}</td>
+        <td>{{ d.joined }}</td>
+        <td>{{ d.served }}</td>
+        <td>{{ d.no_show }}</td>
+        <td>{{ d.left_queue }}</td>
+        <td>{{ d.served_pct if d.served_pct is not none else 0 }}%</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6">No daily records yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2 class="h4 mt-4">Today by Service</h2>
+  <table class="table table-bordered table-striped">
+    <caption>Tickets created today and average wait time per service</caption>
+    <thead>
+      <tr>
+        <th>Service</th>
+        <th>Tickets Today</th>
+        <th>Avg Wait</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in services %}
+      <tr>
+        <td>{{ s.name }}</td>
+        <td>{{ s.tickets }}</td>
+        <td>
+          {% if s.avg_wait %}
+            {{ (s.avg_wait.total_seconds() // 60)|int }} min
+          {% else %}
+            —
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="3">No services found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2 class="h4 mt-4">Peak Banking Hours (Staff Report)</h2>
+  <table class="table table-bordered table-striped">
+    <caption>Hourly ticket volume in Asia/Manila</caption>
+    <thead>
+      <tr>
+        <th>Hour (Manila)</th>
+        <th>Total Tickets</th>
+        <th>Served</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for h in peak_hours %}
+      <tr>
+        <td>{{ "%02d:00"|format(h.hour_manila) }}</td>
+        <td>{{ h.total_tickets }}</td>
+        <td>{{ h.served_tickets }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="3">No hourly ticket data yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>
