@@ -7,7 +7,7 @@
 - **Student ID:** [Your Student ID]
 - **Section:** [Your Section]
 - **Date:** December 2, 2026
-- **Pull Request:** [Paste your PR URL here, e.g., https://github.com/<username>/CCC181/pull/1]
+- **Pull Request:** [PR LINK](https://github.com/KelvinGrim/CCC181/pull/12)
 
 ## 2. Plan
 Summary of `docs/week6/plan.md` and `docs/api.md` covering the staff dashboard join, window-function queue position, reporting queries (daily summary, today by service, waiting-longer-than-average subquery, and staff persona peak banking hours report), `FOR UPDATE SKIP LOCKED` concurrency, partial/composite indexing, and `/api/v1` endpoints.
@@ -168,4 +168,4 @@ ORDER BY total_tickets DESC, hour_of_day ASC;
 - **Planned API Change Before Flutter:** Add a lightweight `GET /api/v1/tickets/{id}/events` or embedded `estimated_wait_minutes` field in `ticket_json()` (`position * service.avg_minutes`) so the Flutter mobile client can display an estimated wait countdown directly without extra client-side calculation.
 
 ## 10. Declaration
-Used Gemini to assist with structuring the REST API v1 blueprint validation/error handlers, drafting the Postman/Newman test suite, and formatting Markdown documentation templates. All database schemas, SQL queries, migrations, and application code were reviewed, tested, and verified locally.
+Used Gemini to assist with structuring the REST API v1 blueprint validation/error handlers, and formatting Markdown documentation templates. All database schemas, SQL queries, migrations, and application code were reviewed, tested, and verified locally.~~
