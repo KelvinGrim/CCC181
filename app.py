@@ -19,6 +19,7 @@ from models import Service, Ticket, User, db
 from queries import (
     get_active_queue,
     get_current_and_next,
+    queue_position,
     service_performance_summary,
     today_start_utc,
     waiting_counts_by_service,
@@ -67,19 +68,23 @@ def index():
 def ticket(ticket_id):
     t = db.get_or_404(Ticket, ticket_id)
     queue = get_active_queue()
-    ahead = people_ahead(t)
-    near = t.status == "waiting" and ahead + 1 <= NOTIFY_AT
-    return render_template("ticket.html", ticket=t, service=t.service,
-                           ahead=ahead, queue=queue, near=near)
+    position, in_line = queue_position(t.id)
+    near = t.status == "waiting" and position is not None and position <= NOTIFY_AT
+    return render_template(
+        "ticket.html",
+        ticket=t,
+        service=t.service,
+        position=position,
+        in_line=in_line,
+        queue=queue,
+        near=near,
+    )
 
 @app.get("/queue/<int:ticket_id>/status.json")
 def ticket_status(ticket_id):
     t = db.get_or_404(Ticket, ticket_id)
-    ahead = people_ahead(t)
-    near = t.status == "waiting" and ahead + 1 <= NOTIFY_AT
-    return {"status": t.status, "ahead": ahead, "near": near}
-
-
+    position, in_line = queue_position(t.id)
+    return {"status": t.status, "position": position, "in_line": in_line}
 
 def all_services():
     return db.session.scalars(

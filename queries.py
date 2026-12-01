@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime, time, timezone
-from sqlalchemy import Numeric, case, cast, func, select
+from sqlalchemy import Numeric, case, cast, func, select, text
 from sqlalchemy.orm import joinedload
 
 from models import Service, Ticket, db
@@ -111,3 +111,20 @@ def service_performance_summary(start_utc: datetime):
     )
 
     return db.session.execute(stmt).mappings().all()
+
+POSITION = text("""
+    WITH line AS (
+        SELECT id,
+                ROW_NUMBER() OVER (PARTITION BY service_id ORDER BY created_at, id) AS position,
+                COUNT(*)     OVER (PARTITION BY service_id)                         AS in_line
+        FROM tickets
+        WHERE status = 'waiting'
+    )
+    SELECT position, in_line FROM line WHERE id = :ticket_id
+""")
+
+
+def queue_position(ticket_id: int):
+    """Return (position, in_line) for a waiting ticket, or (None, None) if not waiting."""
+    row = db.session.execute(POSITION, {"ticket_id": ticket_id}).first()
+    return (row.position, row.in_line) if row else (None, None)
