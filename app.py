@@ -17,10 +17,14 @@ from sqlalchemy import and_, func
 from models import Service, Ticket, User, db
 
 from queries import (
+    daily_summary,
     get_active_queue,
     get_current_and_next,
+    long_waiting_ticket_ids,
+    peak_hours_report,
     queue_position,
     service_performance_summary,
+    services_today,
     today_start_utc,
     waiting_counts_by_service,
 )

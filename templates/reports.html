@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Reports · BnkQ{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Queue Reports</h1>
+  <a href="{{ url_for('staff_dashboard') }}" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+</div>
+
+{% if not days %}
+  <div class="alert alert-info">No tickets recorded yet. Join the queue to generate report data.</div>
+{% endif %}
+
+<div class="card mb-4">
+  <div class="card-body">
+    <h2 class="h5">Daily Summary (Last 7 Days)</h2>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <caption>Daily ticket volume and completion rate (Philippine Time)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Day</th>
+            <th scope="col">Joined</th>
+            <th scope="col">Served</th>
+            <th scope="col">No-show</th>
+            <th scope="col">Left</th>
+            <th scope="col">Served %</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in days %}
+          <tr>
+            <td>{{ d.day }}</td>
+            <td>{{ d.joined }}</td>
+            <td>{{ d.served }}</td>
+            <td>{{ d.no_show }}</td>
+            <td>{{ d.left_queue }}</td>
+            <td>{{ d.served_pct }}%</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6">No daily records yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <h2 class="h5">Today by Service</h2>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <caption>Tickets created today per service (including services with 0 tickets)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Service</th>
+            <th scope="col">Tickets Today</th>
+            <th scope="col">Average Wait</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in services %}
+          <tr>
+            <td>{{ s.name }}</td>
+            <td>{{ s.tickets }}</td>
+            <td>
+              {% if s.avg_wait is not none %}
+                {{ (s.avg_wait.total_seconds() // 60)|int }} min
+              {% else %}
+                &mdash;
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <h2 class="h5">Peak Banking Hours (Branch Manager Report)</h2>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <caption>Top hours by customer ticket volume (Philippine Time)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Hour (24h)</th>
+            <th scope="col">Total Tickets</th>
+            <th scope="col">Served Tickets</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for h in peak_hours %}
+          <tr>
+            <td>{{ "%02d:00"|format(h.hour_of_day) }} – {{ "%02d:59"|format(h.hour_of_day) }}</td>
+            <td>{{ h.total_tickets }}</td>
+            <td>{{ h.served_tickets }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3">No hourly data yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
