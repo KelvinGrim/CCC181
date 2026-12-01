@@ -16,6 +16,14 @@ from datetime import timedelta, timezone
 from sqlalchemy import and_, func
 from models import Service, Ticket, User, db
 
+from queries import (
+    get_active_queue,
+    get_current_and_next,
+    service_performance_summary,
+    today_start_utc,
+    waiting_counts_by_service,
+)
+
 load_dotenv()
 
 app = Flask(__name__)
@@ -58,11 +66,7 @@ def index():
 @app.get("/queue/<int:ticket_id>")
 def ticket(ticket_id):
     t = db.get_or_404(Ticket, ticket_id)
-    queue = db.session.scalars(
-        db.select(Ticket)
-        .where(Ticket.status.in_(["waiting", "called"]))
-        .order_by(Ticket.created_at)
-    ).all()
+    queue = get_active_queue()
     ahead = people_ahead(t)
     near = t.status == "waiting" and ahead + 1 <= NOTIFY_AT
     return render_template("ticket.html", ticket=t, service=t.service,
@@ -127,38 +131,25 @@ def join():
     flash(f"You joined the queue. Your ticket is #{ticket.id}.", "success")
     return redirect(url_for("ticket", ticket_id=ticket.id))
 
+
 @app.get("/staff")
 def staff_dashboard():
     service_id = request.args.get("service_id", type=int)
-    stmt = (db.select(Ticket)
-            .where(Ticket.status.in_(["waiting", "called"]))
-            .order_by(Ticket.created_at))
-    if service_id:
-        stmt = stmt.where(Ticket.service_id == service_id)
-    queue = db.session.scalars(stmt).all()
+    queue = get_active_queue(service_id=service_id)
+    current, up_next = get_current_and_next()
+    waiting_counts = waiting_counts_by_service()
+    summary = service_performance_summary(start_utc=today_start_utc(PH_TIME))
 
-    # Now serving and Up next ignore the filter, so the filter only changes the list
-    current = db.session.scalar(
-        db.select(Ticket).where(Ticket.status == "called")
-        .order_by(Ticket.created_at).limit(1))
-    up_next = db.session.scalar(
-        db.select(Ticket).where(Ticket.status == "waiting")
-        .order_by(Ticket.created_at).limit(1))
-
-    # ★ waiting count per service
-    rows = db.session.execute(
-        db.select(Service.name, func.count(Ticket.id))
-        .outerjoin(Ticket, and_(Ticket.service_id == Service.id,
-                                Ticket.status == "waiting"))
-        .group_by(Service.id, Service.name)
-        .order_by(Service.name)
-    ).all()
-    waiting_counts = {name: count for name, count in rows}
-
-    return render_template("staff.html", queue=queue, services=all_services(),
-                           selected=service_id, current=current, up_next=up_next,
-                           waiting_counts=waiting_counts)
-
+    return render_template(
+        "staff.html",
+        queue=queue,
+        services=all_services(),
+        selected=service_id,
+        current=current,
+        up_next=up_next,
+        waiting_counts=waiting_counts,
+        summary=summary,
+    )
 STAFF_ACTIONS = {"call": "called", "serve": "served", "no-show": "no-show"}
 
 @app.post("/staff/tickets/<int:ticket_id>/<action>")
