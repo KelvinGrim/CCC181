@@ -16,6 +16,7 @@ from datetime import timedelta, timezone
 from sqlalchemy import and_, func
 from models import Service, Ticket, User, db
 
+
 from queries import (
     call_next as call_next_ticket,
     daily_summary,
@@ -28,6 +29,7 @@ from queries import (
     services_today,
     today_start_utc,
     waiting_counts_by_service,
+    peak_hours,
 )
 
 load_dotenv()
@@ -267,6 +269,15 @@ def service_edit(service_id):
 
     return redirect(url_for("services_list"))
 
+
+@app.get("/staff/reports")
+def staff_reports():
+    return render_template(
+        "reports.html",
+        days=daily_summary(),
+        services=services_today(),
+        peak_hours=peak_hours(),
+    )
 
 @app.post("/staff/services/<int:service_id>/delete")
 def service_delete(service_id):
