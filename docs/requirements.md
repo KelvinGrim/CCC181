@@ -1,6 +1,7 @@
 # BankQ requirements
 
 **Setting:** Bank branch, weekday afternoons
+
 **People who wait:** Jill Royce, a 3rd-year student who joins from her phone (see [docs/week3/personas.md](week3/personas.md))
 **People who serve:** Isabella Roberts, a teller at Counter 2 (see [docs/week3/personas.md](week3/personas.md))
 
@@ -15,9 +16,9 @@
 | FR-03 | A staff member can call the next waiting ticket, once the current called ticket has been marked served or no-show. | Must | Yes | Built (Week 3) |
 | FR-04 | A staff member can mark a called ticket as served or no-show. | Must | Yes | Built (Week 3) |
 | FR-05 | A customer can leave the queue before being called. | Must | Yes | Built (Week 3) |
-| FR-06 | A staff member can add, rename and switch off a service. | Must | Yes | This week |
-| FR-07 | A staff member can see how many people left before being served, per service, per day. | Should | Yes | Later |
-| FR-08 ★ | A senior citizen, a pregnant person or a person with a disability can join a priority lane that is served first. | Should | Yes | Later |
+| FR-06 | A staff member can add, rename and switch off a service. | Must | Yes | Built (week 4) |
+| FR-07 | A staff member can see how many people left before being served, per service, per day. | Should | Yes | This week |
+| FR-08 ★ | A senior citizen, a pregnant person or a person with a disability can join a priority lane that is served first. | Should | Yes | This week 
 | FR-09 | A customer can switch the page to a larger text size. | Could | No | Later |
 | FR-10 | A customer is alerted on the page, with a banner, sound and vibration, when they are within 3 places of the front or when they are called. | Must | No | Built (Week 3) |
 | FR-11 | A customer's page updates its status, position and queue list by itself, without a reload, within 5 seconds of a change. | Must | No | Built (Week 3) |
@@ -25,7 +26,7 @@
 | FR-13 ★ | A customer is told which counter to go to when their ticket is called. | Should | Yes | Later |
 | FR-14 ★ | A staff member sees only the waiting tickets for the services their counter handles. | Should | Yes | Later |
 | FR-15 ★ | A customer is told which documents to bring (for example a valid ID for account opening) before they join. | Could | Yes | Later |
-| FR-16 | Tickets and their status are kept when the server restarts. | Must | Yes | This week |
+| FR-16 | Tickets and their status are kept when the server restarts. | Must | Yes | Built (week 4) |
 | FR-17 | A staff member can undo a ticket marked no-show by mistake. | Should | Yes | Later |
 | FR-18 | A customer gets an alert while their phone screen is locked or the page is closed. | Won't (this semester) | Yes | Later |
 
@@ -61,5 +62,5 @@ This is the smallest version that still solves the problem: a customer can join 
 
 | Who (role only) | What they said | What I changed |
 | --- | --- | --- |
-| Bank Customer | "Kapoy jod ug hulat sa banko, dugay kaayo ko matawag samot kung daghan tao. Dili ko makabantay nga hapit na diay akong number ug aha ko nga counter dayon." | Added FR-13 |
+| Bank Customer | "Kapoy jod ug hulat sa banko, dugay kaayo ko matawag samot kung daghan tao. Dili ko makabantay nga hapit na diay akong number dayon." | [e.g. Added FR-19 (Should)] |
 | | | |
