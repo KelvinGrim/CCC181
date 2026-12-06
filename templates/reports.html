@@ -2,8 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BnkQ Reports</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body class="container py-4">
   <nav class="mb-4">
@@ -18,6 +20,7 @@
   {% endif %}
 
   <h2 class="h4 mt-4">Last 7 Days Summary (Asia/Manila)</h2>
+  <div class="table-responsive">
   <table class="table table-bordered table-striped">
     <caption>Daily ticket counts and served percentage</caption>
     <thead>
@@ -45,8 +48,10 @@
       {% endfor %}
     </tbody>
   </table>
+  </div>
 
   <h2 class="h4 mt-4">Today by Service</h2>
+  <div class="table-responsive">
   <table class="table table-bordered table-striped">
     <caption>Tickets created today and average wait time per service</caption>
     <thead>
@@ -74,8 +79,10 @@
       {% endfor %}
     </tbody>
   </table>
+  </div>
 
   <h2 class="h4 mt-4">Peak Banking Hours (Staff Report)</h2>
+  <div class="table-responsive">
   <table class="table table-bordered table-striped">
     <caption>Hourly ticket volume in Asia/Manila</caption>
     <thead>
@@ -97,5 +104,6 @@
       {% endfor %}
     </tbody>
   </table>
+  </div>
 </body>
 </html>

@@ -1,80 +1,231 @@
-/* Colors borrowed from the Week 2 slide deck */
+/* BnkQ: forest green, warm gold and ivory. Original bank-inspired palette. */
 :root {
-  --navy: #16223A;
-  --paper: #F6F4EE;
-  --card: #FFFDF8;
-  --teal: #2D6F78;
-  --orange: #B4501E;
+  --forest: #164734;
+  --green: #246449;
+  --green-hover: #1b503b;
+  --gold: #d6b76b;
+  --gold-light: #f4e9ca;
+  --paper: #f5f7f1;
+  --card: #ffffff;
+  --ink: #23382d;
+  --muted: #53665a;
+  --line: #d6e0d5;
+  --mint: #e8f2e9;
+  --danger: #a52d3c;
+
+  --bs-primary: var(--green);
+  --bs-primary-rgb: 36, 100, 73;
+  --bs-success: #2d7650;
+  --bs-success-rgb: 45, 118, 80;
+  --bs-warning: var(--gold);
+  --bs-warning-rgb: 214, 183, 107;
+  --bs-body-bg: var(--paper);
+  --bs-body-bg-rgb: 245, 247, 241;
+  --bs-body-color: var(--ink);
+  --bs-body-color-rgb: 35, 56, 45;
+  --bs-secondary-color: var(--muted);
+  --bs-secondary-color-rgb: 83, 102, 90;
+  --bs-border-color: var(--line);
+  --bs-link-color: var(--green);
+  --bs-link-color-rgb: 36, 100, 73;
+  --bs-link-hover-color: var(--forest);
+  --bs-link-hover-color-rgb: 22, 71, 52;
+  --bs-focus-ring-color: rgba(36, 100, 73, .25);
 }
 
 body {
   margin: 0;
   font-family: "IBM Plex Sans", Arial, sans-serif;
   background: var(--paper);
-  color: #1B2438;
+  color: var(--ink);
 }
 
-header {
-  background: var(--navy);
-  color: var(--paper);
-  padding: 1.5rem 2rem;
+h1, h2, h3 { color: var(--forest); }
+h1 { letter-spacing: -.025em; }
+
+/* Navigation */
+.navbar.bg-primary {
+  background: var(--forest) !important;
+  border-bottom: 4px solid var(--gold);
+  padding-block: .85rem;
+  --bs-navbar-color: #e0eadf;
+  --bs-navbar-hover-color: #fff;
+  --bs-navbar-active-color: #fff;
+  --bs-navbar-brand-color: #fff;
+  --bs-navbar-brand-hover-color: #fff;
 }
-
-header h1 { margin: 0; }
-header a { color: var(--paper); text-decoration: none; }
-.tagline { margin: 0.25rem 0 0; color: #C5CEDD; }
-
-main {
-  max-width: 720px;
-  margin: 2rem auto;
-  padding: 0 1rem;
+.navbar .navbar-brand { font-weight: 750; letter-spacing: .025em; font-size: 1.4rem; }
+.navbar .nav-link { border-radius: .45rem; padding-inline: .85rem; }
+.navbar .nav-link:hover { background: rgba(255,255,255,.09); }
+.navbar .nav-link.active {
+  background: rgba(255,255,255,.12);
+  box-shadow: inset 0 -2px var(--gold);
+  font-weight: 600;
 }
+.navbar .navbar-toggler { border-color: #a5bba9; }
+.navbar :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 
-h2 { color: var(--teal); }
-
-.tickets { list-style: none; padding: 0; }
-.tickets li {
-  background: var(--card);
-  border: 1px solid #E2DED3;
-  border-radius: 8px;
-  padding: 0.75rem 1rem;
-  margin-bottom: 0.5rem;
-}
-.tickets a { color: var(--orange); font-weight: 600; }
-
-code { background: #ECE8DE; padding: 0 0.3rem; border-radius: 4px; }
-
+main.container { max-width: 1120px; }
 footer {
+  background: #edf2e9;
   text-align: center;
-  color: #5A6272;
+  color: var(--muted);
   padding: 2rem 0;
 }
 
-/* Join-queue form */
-.button, .join-form button {
-  display: inline-block;
-  background: var(--teal);
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  padding: 0.6rem 1.2rem;
-  font: inherit;
-  text-decoration: none;
-  cursor: pointer;
+/* Home and customer join */
+.home-hero {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-top: 5px solid var(--gold);
+  border-radius: 1rem;
+  box-shadow: 0 8px 24px rgba(22, 71, 52, .07);
+  padding-inline: clamp(1rem, 6vw, 5rem);
+  margin: clamp(.5rem, 4vw, 3rem) auto;
+  max-width: 880px;
+}
+.home-hero .lead { color: var(--muted); max-width: 620px; margin-inline: auto; }
+.home-hero .btn { padding-inline: 2rem; }
+.join-panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--gold);
+  border-radius: 1rem;
+  padding: clamp(1rem, 4vw, 2rem);
+  box-shadow: 0 8px 24px rgba(22, 71, 52, .06);
 }
 
-.join-form {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  max-width: 320px;
+/* Bootstrap buttons: local variables are needed in addition to --bs-primary. */
+.btn { font-weight: 600; border-radius: .5rem; }
+.btn-primary, .button, .join-form button {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--green);
+  --bs-btn-border-color: var(--green);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--green-hover);
+  --bs-btn-hover-border-color: var(--green-hover);
+  --bs-btn-focus-shadow-rgb: 36, 100, 73;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--forest);
+  --bs-btn-active-border-color: var(--forest);
+  --bs-btn-disabled-color: #fff;
+  --bs-btn-disabled-bg: var(--green);
+  --bs-btn-disabled-border-color: var(--green);
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--green);
+  --bs-btn-border-color: var(--green);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--green-hover);
+  --bs-btn-hover-border-color: var(--green-hover);
+  --bs-btn-focus-shadow-rgb: 36, 100, 73;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--green);
+  --bs-btn-active-border-color: var(--green);
+  --bs-btn-disabled-color: var(--green);
+  --bs-btn-disabled-border-color: var(--green);
+}
+.btn-success {
+  --bs-btn-bg: #2d7650;
+  --bs-btn-border-color: #2d7650;
+  --bs-btn-hover-bg: #215c3d;
+  --bs-btn-hover-border-color: #215c3d;
+  --bs-btn-active-bg: #1b4c32;
+  --bs-btn-active-border-color: #1b4c32;
+  --bs-btn-focus-shadow-rgb: 45, 118, 80;
+  --bs-btn-disabled-bg: #2d7650;
+  --bs-btn-disabled-border-color: #2d7650;
+}
+.btn-outline-secondary {
+  --bs-btn-color: var(--muted);
+  --bs-btn-border-color: #748779;
+  --bs-btn-hover-bg: var(--muted);
+  --bs-btn-hover-border-color: var(--muted);
+  --bs-btn-active-bg: var(--muted);
+  --bs-btn-active-border-color: var(--muted);
+  --bs-btn-focus-shadow-rgb: 83, 102, 90;
+}
+.btn-outline-danger {
+  --bs-btn-color: var(--danger);
+  --bs-btn-border-color: var(--danger);
+  --bs-btn-hover-bg: var(--danger);
+  --bs-btn-hover-border-color: var(--danger);
+  --bs-btn-active-bg: #84232f;
+  --bs-btn-active-border-color: #84232f;
+  --bs-btn-focus-shadow-rgb: 165, 45, 60;
+}
+.btn-check:checked + .btn-outline-primary { box-shadow: inset 0 -3px var(--gold); }
+.btn:focus-visible, .btn-check:focus-visible + .btn {
+  outline: 2px solid var(--forest);
+  outline-offset: 3px;
 }
 
-.join-form input {
-  padding: 0.5rem;
-  border: 1px solid #C9C4B8;
-  border-radius: 6px;
-  font: inherit;
+/* Forms and surfaces */
+.form-label, legend { font-weight: 600; }
+.form-control, .form-select { background-color: var(--card); border-color: #a7b9a9; }
+.form-control:focus, .form-select:focus {
+  border-color: var(--green);
+  background-color: var(--card);
+  box-shadow: 0 0 0 .2rem rgba(36,100,73,.17);
 }
+.form-control.is-invalid:focus { border-color: var(--bs-form-invalid-border-color); }
+.form-check-input:checked { background-color: var(--green); border-color: var(--green); }
+.form-check-input:focus { border-color: var(--green); box-shadow: 0 0 0 .2rem rgba(36,100,73,.17); }
+.card {
+  --bs-card-bg: var(--card);
+  --bs-card-border-color: var(--line);
+  --bs-card-border-radius: .85rem;
+  box-shadow: 0 4px 14px rgba(22,71,52,.05);
+}
+.card-body { padding: 1.15rem; }
+.card .display-1, .card .fs-2.fw-bold { color: var(--forest); }
+.now-serving { border-top: 4px solid var(--gold); }
+details.border, .up-next { background: var(--card); }
 
-.error { color: var(--orange); font-weight: 600; }
+/* Queue and report tables */
+.table {
+  --bs-table-bg: var(--card);
+  --bs-table-color: var(--ink);
+  --bs-table-border-color: var(--line);
+  --bs-table-striped-bg: #f0f5ee;
+  --bs-table-striped-color: var(--ink);
+  --bs-table-active-bg: var(--gold-light);
+  --bs-table-active-color: var(--ink);
+}
+.table thead th { background: var(--forest); color: #fff; font-weight: 600; }
+.table-primary {
+  --bs-table-bg: var(--mint);
+  --bs-table-color: var(--forest);
+  --bs-table-border-color: #c3d6c6;
+}
+.table-responsive { border-radius: .6rem; }
+.table caption { color: var(--muted); }
+
+/* Status colors retain their original meanings. */
+.text-bg-warning { color: #453610 !important; background-color: var(--gold) !important; }
+.text-bg-light { background-color: var(--mint) !important; color: var(--forest) !important; }
+.text-bg-secondary { background-color: var(--muted) !important; }
+.text-success { color: #256341 !important; }
+.alert-success { --bs-alert-color: #17462e; --bs-alert-bg: #e3f2e6; --bs-alert-border-color: #9bc3a3; }
+.alert-warning { --bs-alert-color: #55400e; --bs-alert-bg: var(--gold-light); --bs-alert-border-color: #d8bc73; }
+.alert-info { --bs-alert-color: var(--forest); --bs-alert-bg: var(--mint); --bs-alert-border-color: #b5d0b9; }
+.alert-secondary { --bs-alert-color: var(--muted); --bs-alert-bg: #edf2e9; --bs-alert-border-color: var(--line); }
+
+/* Older shared classes kept for compatibility. */
+header { background: var(--forest); color: #fff; padding: 1.5rem 2rem; }
+header h1 { color: #fff; margin: 0; }
+header a { color: #fff; text-decoration: none; }
+.tagline { margin: .25rem 0 0; color: #e0eadf; }
+.tickets { list-style: none; padding: 0; }
+.tickets li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .75rem 1rem; margin-bottom: .5rem; }
+.tickets a { color: var(--green); font-weight: 600; }
+code { background: var(--mint); padding: 0 .3rem; border-radius: 4px; color: var(--forest); }
+.button, .join-form button { display: inline-block; background: var(--green); color: #fff; border: none; border-radius: 8px; padding: .6rem 1.2rem; font: inherit; text-decoration: none; cursor: pointer; }
+.join-form { display: flex; flex-direction: column; gap: .5rem; max-width: 320px; }
+.join-form input { padding: .5rem; border: 1px solid #a7b9a9; border-radius: 6px; font: inherit; }
+.error { color: var(--danger); font-weight: 600; }
+
+@media (max-width: 767.98px) {
+  .navbar .navbar-nav { gap: .25rem; padding-top: .65rem; }
+  .home-hero { margin-top: .5rem; }
+}

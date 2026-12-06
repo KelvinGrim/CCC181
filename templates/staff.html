@@ -29,7 +29,7 @@
   <div class="col-12 col-lg-6 order-1 order-lg-2">
 
     {# NOW SERVING #}
-    <div class="card mb-3">
+    <div class="card now-serving mb-3">
       <div class="card-body">
         <h2 class="h6 text-body-secondary">Now serving</h2>
         {% if current %}
@@ -78,7 +78,7 @@
     {% endif %}
 
     {# UP NEXT #}
-    <div class="border rounded px-3 py-2 mt-3">
+    <div class="up-next border rounded px-3 py-2 mt-3">
       <span class="text-body-secondary">Up next:</span>
       {% if up_next %}
         <strong>#{{ up_next.id }}</strong> · {{ up_next.user.name }} · {{ up_next.service.name }}
