@@ -130,7 +130,20 @@ ORDER BY total_tickets DESC, hour_of_day ASC;
 
 ### Before Index (`EXPLAIN ANALYZE`)
 ```text
-[Paste full BEFORE EXPLAIN ANALYZE output from docs/week6/performance.md]
+Limit  (cost=493.29..493.32 rows=10 width=27) (actual time=1.678..1.679 rows=10 loops=1)
+  Buffers: shared hit=192
+  ->  Sort  (cost=493.29..494.13 rows=334 width=27) (actual time=1.676..1.677 rows=10 loops=1)
+        Sort Key: created_at, id
+        Sort Method: top-N heapsort  Memory: 26kB
+        Buffers: shared hit=192
+        ->  Seq Scan on tickets  (cost=0.00..486.07 rows=334 width=27) (actual time=0.010..1.106 rows=335 loops=1)
+              Filter: ((service_id = 1) AND ((status)::text = 'waiting'::text))
+              Rows Removed by Filter: 19670
+              Buffers: shared hit=186
+Planning:
+  Buffers: shared hit=92
+Planning Time: 0.537 ms
+Execution Time: 1.750 ms
 ```
 
 ### After Index (`EXPLAIN ANALYZE`)
