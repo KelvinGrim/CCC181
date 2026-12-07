@@ -148,7 +148,18 @@ Execution Time: 1.750 ms
 
 ### After Index (`EXPLAIN ANALYZE`)
 ```text
-[Paste full AFTER EXPLAIN ANALYZE output from docs/week6/performance.md]
+Limit  (cost=2.32..22.92 rows=10 width=27) (actual time=0.221..0.256 rows=10 loops=1)
+  Buffers: shared hit=16 read=2
+  ->  Incremental Sort  (cost=2.32..690.35 rows=334 width=27) (actual time=0.203..0.220 rows=10 loops=1)
+        Sort Key: created_at, id
+        Presorted Key: created_at
+        Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 25kB  Peak Memory: 25kB
+        Buffers: shared hit=16 read=2
+        ->  Index Scan using ix_tickets_service_status_created on tickets  (cost=0.29..675.32 rows=334 width=27) (actual time=0.083..0.112 rows=11 loops=1)
+              Index Cond: ((service_id = 1) AND ((status)::text = 'waiting'::text))
+              Buffers: shared hit=7 read=2
+Planning Time: 3.813 ms
+Execution Time: 0.579 ms
 ```
 
 ### Comparison
